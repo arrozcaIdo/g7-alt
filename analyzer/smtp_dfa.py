@@ -1,7 +1,7 @@
 """SMTP Session DFA"""
 
 INITIAL_STATE = "q0"
-ACCEPTING_STATE = "q12"
+ACCEPTING_STATE = frozenset({"q12"})
 TRAP_STATE = "qT"
 
 STATE_NAMES = {
