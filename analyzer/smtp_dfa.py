@@ -85,12 +85,13 @@ class SMTPDFA:
         return self.state
 
     @property
-    def status(self) -> str:
-        """Return the session verdict if input ends at the current state."""
-        if self.state == ACCEPTING_STATE:
+    def status(self):
+        if self.state in ACCEPTING_STATE:
             return "ACCEPTED"
+
         if self.state == TRAP_STATE:
             return "REJECTED"
+
         return "INCOMPLETE"
 
 def transition(state: str, symbol: str) -> str:
