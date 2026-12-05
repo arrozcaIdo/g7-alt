@@ -92,3 +92,7 @@ class SMTPDFA:
         if self.state == TRAP_STATE:
             return "REJECTED"
         return "INCOMPLETE"
+
+def transition(state: str, symbol: str) -> str:
+    """Compatibility helper for the original main.py transition-based demo."""
+    return _TRANSITIONS.get(state, {}).get(symbol, TRAP_STATE)
