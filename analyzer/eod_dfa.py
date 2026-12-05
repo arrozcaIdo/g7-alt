@@ -22,7 +22,7 @@ class EndOfDataDFA:
             return "DOT"
         return "OTHER"
 
-    def prime_after_354(self):
+    def prime_after_354(self, ending: bytes = b"\r\n"):
         self.state = "d0"
         self.step(0x0D)  # -> d1
         self.step(0x0A)  # -> d2
