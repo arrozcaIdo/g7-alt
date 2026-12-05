@@ -1,1 +1,1 @@
-# g7-alt
+# An Offline SMTP Sequence Validator
