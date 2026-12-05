@@ -7,7 +7,7 @@ These are classroom fixtures, not independent real-world verification data.
 
 from pathlib import Path
 
-ROOT = Path(__file__).parent / "generated transcripts"
+ROOT = Path(__file__).parent / "transcripts"
 
 
 def write(category: str, stem: str, lines: list[str | tuple[str, bytes]]) -> None:
