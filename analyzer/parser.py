@@ -75,7 +75,7 @@ class TranscriptParser:
         """Parse a single line of the transcript, returning 0 or 1"""
         raw, ending = split_ending(line)
         prefixed = ROLE_PREFIX.match(raw)
-        role = (prefixed.group(1).upper() if prefixed else None)
+        role = (prefixed.group(1).upper().decode("ascii") if prefixed else None)
         content = raw[prefixed.end():] if prefixed else raw
         stripped = content.strip()
         display = as_text(raw)
@@ -86,7 +86,7 @@ class TranscriptParser:
                 # This is a reply line that looks like a reply, but it is actually part of the message body.
                 # We treat it as a message line, but we also need to check if it is the end of data.
                 self.last_data_line_dot_candidate = False
-                return self._parse_reply_(stripped, line_no, current_state, display)
+                return self._parse_reply(stripped, line_no, current_state, display)
             
             self.last_data_line_dot_candidate = (stripped == b".")
             for byte_val in content + ending:
