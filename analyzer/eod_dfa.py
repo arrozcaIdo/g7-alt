@@ -24,8 +24,8 @@ class EndOfDataDFA:
 
     def prime_after_354(self, reply_ending: bytes = b"\r\n"):
         self.reset()
-        for byte in reply_ending:
-            self.step(byte)
+        for byte_val in reply_ending:
+            self.step(byte_val)
         #self.step(0x0D)  # -> d1
         #self.step(0x0A)  # -> d2
 
