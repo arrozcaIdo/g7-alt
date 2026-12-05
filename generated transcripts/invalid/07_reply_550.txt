@@ -1,0 +1,5 @@
+S: 220 Ready
+C: EHLO client.example.com
+S: 250 Hello
+C: MAIL FROM:<sender@example.com>
+S: 550 Mailbox unavailable

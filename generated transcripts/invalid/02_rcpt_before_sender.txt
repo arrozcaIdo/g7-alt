@@ -1,0 +1,6 @@
+S: 220 Ready
+C: EHLO client.example.com
+S: 250 Hello
+C: RCPT TO:<recipient@example.com>
+C: QUIT
+S: 221 Goodbye

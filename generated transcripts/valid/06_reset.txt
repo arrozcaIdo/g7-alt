@@ -1,0 +1,20 @@
+S: 220 Ready
+C: EHLO client.example.com
+S: 250 Hello
+C: MAIL FROM:<sender@example.com>
+S: 250 Sender OK
+C: RSET
+S: 250 Reset done
+C: MAIL FROM:<sender@example.com>
+S: 250 Sender OK
+C: RCPT TO:<recipient@example.com>
+S: 250 Recipient OK
+C: DATA
+S: 354 Start mail input
+C: Subject: Hello
+C: 
+C: This is a test message.
+C: .
+S: 250 Message accepted
+C: QUIT
+S: 221 Goodbye

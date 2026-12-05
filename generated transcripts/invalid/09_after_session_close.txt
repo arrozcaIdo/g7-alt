@@ -1,0 +1,6 @@
+S: 220 Ready
+C: EHLO client.example.com
+S: 250 Hello
+C: QUIT
+S: 221 Goodbye
+C: MAIL FROM:<sender@example.com>

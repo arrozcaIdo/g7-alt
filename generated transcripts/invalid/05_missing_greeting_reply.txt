@@ -1,0 +1,3 @@
+S: 220 Ready
+C: EHLO client.example.com
+C: MAIL FROM:<sender@example.com>
