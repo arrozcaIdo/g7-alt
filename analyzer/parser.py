@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 import re
 
-from .endofdata import EndOfDataDFA
+from .eod_dfa import EndOfDataDFA
 
 ROLE_PREFIX = re.compile(rb"^([CS]): [ \t]?", re.IGNORECASE)
 REPLY_PATTERN = re.compile(rb"^(\d{3})([ -])(.*)$")
