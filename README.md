@@ -1,5 +1,19 @@
 # An Offline SMTP Sequence Validator
 
+## Run locally
+```bash
+.\.venv\Scripts\Activate.ps1
+python app.py
+``` 
+
+## First-time set up
+```bash
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python app.py
+```
+
 ```bash
 python main.py
 python main.py transcripts/valid/01_basic.txt
