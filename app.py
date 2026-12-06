@@ -19,12 +19,12 @@ FILENAME = re.compile(r"[a-zA-Z0-9_-]+\.txt\Z")
 app = Flask(__name__)
 app.config.update(
     MAX_CONTENT_LENGTH=MAX_TRANSCRIPT_BYTES + 100_000,
-    MAX_FORM_MEMORY_SIZE=MAX_TRANSCRIPT_BYTES = 10_000,
+    MAX_FORM_MEMORY_SIZE=MAX_TRANSCRIPT_BYTES + 10_000,
     JSON_SORT_KEYS=False,
 )
 
 
-@app.errorhandler(143)
+@app.errorhandler(413)
 def too_large(_error):
     return jsonify(error="Transcript or request is too large (maximum transcript: 1 MiB)."), 413
 
