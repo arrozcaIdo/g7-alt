@@ -1,7 +1,7 @@
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-from .parser import Event, TranscriptParser, iter_wire_lines, split_ending
+from .parser import Event, EODTraceEntry, TranscriptParser, iter_wire_lines, split_ending
 from .smtp_dfa import SMTPDFA, STATE_NAMES, TRAP_STATE
 
 
@@ -34,6 +34,9 @@ class AnalysisResult:
     trace: tuple[TraceEntry, ...]
     anomaly: Anomaly | None
     expected_at_eof: tuple[str, ...]
+    
+    eod_total: int = 0
+    eod_trace: tuple[EODTraceEntry, ...] = ()
 
     def as_dict(self) -> dict:
         return asdict(self)
@@ -76,7 +79,7 @@ def analyze_bytes(data: bytes, source: str = "<bytes>") -> AnalysisResult:
             if from_state == "q13" and to_state == "q8":
                 # Actual newline after 354, not a fabricated CRLF.
                 _, ending = split_ending(line)
-                parser.begin_data(ending)
+                parser.begin_data(ending, line_number)
         if anomaly is not None:
             break
 
@@ -88,6 +91,8 @@ def analyze_bytes(data: bytes, source: str = "<bytes>") -> AnalysisResult:
         trace=tuple(trace),
         anomaly=anomaly,
         expected_at_eof=dfa.expected_symbols() if final_status == "INCOMPLETE" else (),
+        eod_total=parser.eod_total
+        eod_trace=tuple(parser.eod_trace)
     )
 
 
