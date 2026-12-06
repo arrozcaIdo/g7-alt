@@ -124,24 +124,31 @@ def obtain_transcript():
 @app.post("/api/analyze")
 def analyze_transcript():
     data, filename, error = obtain_transcript()
+
     if error:
         return jsonify(error=error), 400
+
     if len(data) > MAX_TRANSCRIPT_BYTES:
         return jsonify(error="Transcript exceeds the 1 MiB limit."), 413
 
     result = analyze_bytes(data, source=filename)
     payload = result.as_dict()
+    payload.setdefault("eod_trace", [])
+
     return jsonify(
         analysis=payload,
         metrics={
             "transitions": len(result.trace),
             "physical_lines": sum(1 for _ in iter_wire_lines(data)),
-            "data_bytes_scanned": result.eod_total,
-            "eod_displayed": len(result.eod_trace),
+            "data_bytes_scanned": getattr(result, "eod_total", None),
+            "eod_displayed": len(payload["eod_trace"]),
             "line_endings": ending_counts(data),
         },
         transcript=data.decode("utf-8", errors="replace"),
-        reports={"text": text_report(result), "json": json_report(result)},
+        reports={
+            "text": text_report(result),
+            "json": json_report(result),
+        },
     )
 
 
