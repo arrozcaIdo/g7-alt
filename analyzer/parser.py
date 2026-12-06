@@ -137,7 +137,7 @@ class TranscriptParser:
             
             self.last_data_line_dot_candidate = (stripped == b".")
             for byte_val in content + ending:
-                if self._step_eod.step(byte_val, line_no) == "d5":
+                if self._step_eod(byte_val, line_no) == "d5":
                     # This is the end of data. We will treat it as a message line, but we also need to check if it is the end of data.
                     self.last_data_line_dot_candidate = False
                     return [Event("END_OF_DATA", line_no, display, "Strict CRLF . CRLF recognized by the EOD DFA")]

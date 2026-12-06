@@ -133,7 +133,6 @@ def analyze_transcript():
 
     result = analyze_bytes(data, source=filename)
     payload = result.as_dict()
-    payload.setdefault("eod_trace", [])
 
     return jsonify(
         analysis=payload,
