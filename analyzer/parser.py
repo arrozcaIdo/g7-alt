@@ -102,7 +102,7 @@ class TranscriptParser:
 
         return to_state
         
-    def begin_data(self, reply_ending: bytes, line_no: int 0) -> None:
+    def begin_data(self, reply_ending: bytes, line_no: int = 0) -> None:
         self.end_dfa.prime_after_354(b"")
         for byte_val in reply_ending:
             self._step_eod(
