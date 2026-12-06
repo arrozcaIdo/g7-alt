@@ -14,6 +14,7 @@ python -m pip install -r requirements.txt
 python app.py
 ```
 
+## Running it from the project root
 ```bash
 python main.py
 python main.py transcripts/valid/01_basic.txt
