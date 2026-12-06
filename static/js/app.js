@@ -60,8 +60,8 @@
     $('next-btn').addEventListener('click',()=>{stopPlay();setStep(state.step+1);});
     $('play-btn').addEventListener('click',togglePlay);
     nodes.slider.addEventListener('input',()=>{stopPlay();setStep(Number(nodes.slider.value));});
-    $('export-txt').addEventListener('click',()=>downloadReport('text'));
-    $('export-json').addEventListener('click',()=>downloadReport('json'));
+    $('export-txt')?.addEventListener('click',()=>downloadReport('text'));
+    $('export-json')?.addEventListener('click',()=>downloadReport('json'));
     try{
       const [m,s]=await Promise.all([fetch('/api/meta'),fetch('/api/samples')]);
       if(!m.ok||!s.ok)throw new Error('Could not load application metadata.');
@@ -90,7 +90,8 @@
       state.result=payload;state.graph='main';state.step=0;
       for(const tab of nodes.graphTabs){const checked=tab.dataset.graph==='main';tab.classList.toggle('active',checked);tab.setAttribute('aria-selected',checked?'true':'false');}
       updateSummary();populateTrace();populateTranscript();populateAnomaly();refreshTimeline();
-      $('export-txt').disabled=false;$('export-json').disabled=false;
+      if($('export-txt')) $('export-txt').disabled=false;
+      if($('export-json')) $('export-json').disabled=false;
       setMessage(`Analysis complete · ${payload.analysis.status}`);
       // Reveal the verdict without abruptly scrolling the user away from the input.
     }catch(error){setMessage(error.message,true);}
