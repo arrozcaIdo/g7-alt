@@ -3,7 +3,7 @@ import re
 
 from .eod_dfa import EndOfDataDFA
 
-ROLE_PREFIX = re.compile(rb"^([CS]): ", re.IGNORECASE)
+ROLE_PREFIX = re.compile(rb"^([CS])(?:[0-9]+)?:[ \t]?", re.IGNORECASE)
 REPLY_PATTERN = re.compile(rb"^(\d{3})([ -])(.*)$")
 REPLY_ONLY = re.compile(rb"^\d{3}$")
 
