@@ -182,11 +182,13 @@
   function renderGraph(){if(!state.model)return;window.ALTGraph.render(nodes.graph,state.graph,state.model,currentSteps(),state.step);}
   function highlightRows(){
     if(!state.result)return;
-    for(const tr of nodes.trace.querySelectorAll('tr[data-step]'))tr.classList.toggle('active-row',state.graph==='main'&&Number(tr.dataset.step)===state.step);
+    for(const tr of nodes.trace.querySelectorAll('tr[data-step]'))tr.classList.toggle('active-row',state.graph==='main' && Number(tr.dataset.step)===state.step);
     for(const div of nodes.view.querySelectorAll('div.source-line'))div.classList.remove('highlight-line','bad-line');
-    const steps=currentSteps();if(state.step===0||!steps.length)return;
-    const item=steps[state.step-1];const line=nodes.view.querySelector(`div.source-line[data-line="${item.line}"]`);
-    if(line){line.classList.add(item.to_state==='qT'?'bad-line':'highlight-line');if(state.graph==='main')line.scrollIntoView({block:'nearest'});}
+    const steps=currentSteps();
+    if(state.step===0 || !steps.length)return;
+    const item=steps[state.step-1];
+    const line=nodes.view.querySelector(`div.source-line[data-line="${item.line}"]`);
+    if(line){line.classList.add(item.to_state==='qT'?'bad-line':'highlight-line');}
   }
   function togglePlay(){
     if(state.timer!==null){stopPlay();return;}
