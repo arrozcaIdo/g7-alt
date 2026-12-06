@@ -90,12 +90,12 @@ def analyze_bytes(data: bytes, source: str = "<bytes>") -> AnalysisResult:
         final_state=dfa.state,
         trace=tuple(trace),
         anomaly=anomaly,
-        expected_at_eof=dfa.expected_symbols() if final_status == "INCOMPLETE" else (),
-        eod_total=parser.eod_total
-        eod_trace=tuple(parser.eod_trace)
+        expected_at_eof=(dfa.expected_symbols() if final_status == "INCOMPLETE" else ()),
+        eod_total=parser.eod_total,
+        eod_trace=tuple(parser.eod_trace),
     )
-
-
+    
+    
 def analyze_file(path: str | Path) -> AnalysisResult:
     file_path = Path(path)
     return analyze_bytes(file_path.read_bytes(), source=str(file_path))
