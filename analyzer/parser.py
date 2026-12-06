@@ -22,6 +22,16 @@ class Event:
     raw: str
     detail: str = ""
     
+@dataclass(frozen=True)
+class EODTraceEntry:
+    index: int
+    line: int
+    byte_display: str
+    byte_class: str
+    from_state: str
+    to_state: str
+    priming: bool = False
+    
 def split_ending(line: bytes) -> tuple[bytes, bytes]:
     """Split line into content and ending, if any."""
     if line.endswith(b"\r\n"):
@@ -61,9 +71,45 @@ class TranscriptParser:
         self.pending_reply_lines: int | None = None
         self.last_data_line_dot_candidate = False
         
-    def begin_data(self, reply_ending: bytes) -> None:
-        """prime EOD DFA after 354 reply, and handle any trailing CRLF in the reply."""
-        self.end_dfa.prime_after_354(reply_ending)
+        self.eod_total = 0
+        self.eod_trace: deque[EODTraceEntry] = deque(maxlen=5000)
+        
+    def _step_eod(
+        self,
+        byte_val: int,
+        line_no: int,
+         priming: bool = False
+    ) -> str:
+
+        from_state = self.end_dfa.state
+        byte_class = self.end_dfa.classify_byte(byte_val)
+
+        to_state = self.end_dfa.step(byte_val)
+
+        self.eod_total += 1
+
+        self.eod_trace.append(
+            EODTraceEntry(
+                index=self.eod_total,
+                line=line_no,
+                byte_display=repr(bytes([byte_val]))[2:-1],
+                byte_class=byte_class,
+                from_state=from_state,
+                to_state=to_state,
+                priming=priming,
+            )
+        )
+
+        return to_state
+        
+    def begin_data(self, reply_ending: bytes, line_no: int 0) -> None:
+        self.end_dfa.prime_after_354(b"")
+        for byte_val in reply_ending:
+            self._step_eod(
+                byte_val,
+                line_no,
+                priming=True
+            )
         self.last_data_line_dot_candidate = False
 
     @staticmethod
@@ -90,7 +136,7 @@ class TranscriptParser:
             
             self.last_data_line_dot_candidate = (stripped == b".")
             for byte_val in content + ending:
-                if self.end_dfa.step(byte_val) == "d5":
+                if self._step_eod.step(byte_val, line_no) == "d5":
                     # This is the end of data. We will treat it as a message line, but we also need to check if it is the end of data.
                     self.last_data_line_dot_candidate = False
                     return [Event("END_OF_DATA", line_no, display, "Strict CRLF . CRLF recognized by the EOD DFA")]
