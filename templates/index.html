@@ -22,7 +22,6 @@
         <a class="side-link selected" href="#workspace"><span class="nav-icon">◫</span> Analyzer <span class="nav-caret">›</span></a>
         <a class="side-link" href="#visualization"><span class="nav-icon">⬡</span> DFA Visualizer</a>
         <a class="side-link" href="#trace"><span class="nav-icon">≡</span> State Trace</a>
-        <a class="side-link" href="#reports"><span class="nav-icon">⇩</span> Reports</a>
       </nav>
     </aside>
 
@@ -120,11 +119,6 @@
             <div class="panel trace-panel"><div class="detail-panel-title"><div><h3>State trace</h3><p>Click a row to jump to its transition</p></div><span id="trace-counter" class="counter-pill">0 steps</span></div><div class="table-scroll"><table class="trace-table"><thead><tr><th>STEP</th><th>LINE</th><th>SYMBOL</th><th>TRANSITION</th></tr></thead><tbody id="trace-body"><tr><td class="empty-trace" colspan="4">Your transition trace will appear here.</td></tr></tbody></table></div></div>
             <div class="panel detail-right"><div class="detail-panel-title"><div><h3>Transcript viewer</h3><p>Original contents, with source line numbers</p></div><span class="viewer-label">READ ONLY</span></div><div id="transcript-view" class="transcript-view"><div class="empty-viewer">No transcript selected</div></div><div id="anomaly-panel" class="anomaly-box hidden" role="status"><div class="anomaly-heading"><span>!</span><b id="anomaly-title">Anomaly detected</b></div><p id="anomaly-message"></p><div id="anomaly-details"></div></div><div id="incomplete-panel" class="incomplete-box hidden"><b>Session incomplete</b><p id="incomplete-message"></p></div></div>
           </div>
-        </section>
-
-        <section id="reports" class="section-block">
-          <div class="section-title-row"><div><span class="section-index">04 / OUTPUT</span><h2>Export findings</h2></div></div>
-          <div class="export-panel"><div class="export-icon">⇩</div><div><h3>Take your analysis with you.</h3><p>Download the validator's full state trace, result and anomaly details.</p></div><div class="export-buttons"><button id="export-txt" class="btn btn-outline" type="button" disabled>↓ Text report</button><button id="export-json" class="btn btn-outline" type="button" disabled>↓ JSON data</button></div></div>
         </section>
 
         <section class="about-strip" id="about"><span>ABOUT THE MODEL</span><p>ALT validates a deliberately scoped subset of SMTP using your group's Main DFA (q0–q14, qT) and strict End-of-Data DFA (d0–d5). It is a teaching/research analyzer, not a live mail client or a complete RFC compliance checker.</p></section>
