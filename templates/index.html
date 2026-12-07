@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>SMTP Analyzer</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+  <body>
+    <header>
+      <div>
+        <span class="muted">G7 / COSC 302</span>
+        <h1>SMTP<span>_</span>ANALYZER<span class="cursor">_</span></h1>
+        <p>Offline protocol behavior analysis</p>
+      </div>
+      <span class="tag">LOCAL WORKSPACE</span>
+    </header>
+    <main>
+      <div class="intro">
+        <h2>~/session-workspace</h2>
+        <p>Inspect SMTP sessions using deterministic finite automata.</p>
+      </div>
+      <div class="input-grid">
+        <section>
+          <h2>[01] SESSION INPUT</h2>
+          <form id="upload-form">
+            <label class="drop" for="file"
+              ><strong>+ SELECT TRANSCRIPT</strong
+              ><span>Upload a .txt file</span
+              ><input
+                id="file"
+                name="file"
+                type="file"
+                accept=".txt"
+                required /></label
+            ><button type="submit">$ analyze session <span>▶</span></button>
+          </form>
+          <p class="muted">Original file bytes are preserved for validation.</p>
+        </section>
+        <section>
+          <h2>[02] TRANSCRIPT PREVIEW</h2>
+          <div class="panel-title" id="filename">No file selected</div>
+          <pre id="preview" tabindex="0">Awaiting input...</pre>
+        </section>
+      </div>
+      <section>
+        <h2>[03] ANALYSIS OUTPUT</h2>
+        <pre id="log" role="status" aria-live="polite">
+$ Ready. Select a transcript to begin.</pre
+        >
+        <div class="metrics">
+          <div><small>STATUS</small><strong id="status">--</strong></div>
+          <div><small>FINAL STATE</small><strong id="state">--</strong></div>
+          <div><small>STEPS</small><strong id="count">--</strong></div>
+        </div>
+      </section>
+      <section>
+        <h2>[04] DFA EXECUTION</h2>
+        <div class="canvas" id="graph">
+          Execution path will appear in a later phase.
+        </div>
+        <div class="controls">
+          <button disabled>⏮</button><button disabled>◀</button
+          ><span>STEP -- / --</span><button disabled>▶</button
+          ><button disabled>⏭</button>
+        </div>
+      </section>
+      <section>
+        <h2>[05] SESSION REPORT</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>STEP</th>
+                <th>LINE</th>
+                <th>INPUT SYMBOL</th>
+                <th>TRANSITION</th>
+              </tr>
+            </thead>
+            <tbody id="trace">
+              <tr>
+                <td colspan="4">No analysis yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div id="diagnostics" class="diagnostics">
+          Diagnostics will appear after analysis.
+        </div>
+      </section>
+    </main>
+    <footer>GROUP 07 / AUTOMATA &amp; LANGUAGE THEORY <span>v0.1</span></footer>
+    <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+  </body>
+</html>
