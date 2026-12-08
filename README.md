@@ -109,7 +109,7 @@ Extract the project archive or obtain the repository, then open a terminal in th
 
 ### Windows (PowerShell)
 
-```powershell
+```bash
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
