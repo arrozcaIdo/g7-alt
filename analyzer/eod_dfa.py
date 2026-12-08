@@ -24,11 +24,11 @@ class EndOfDataDFA:
 
     def prime_after_354(self, reply_ending: bytes = b"\r\n"):
         self.state = "d0"
-        
+
         for byte_val in reply_ending:
             self.step(byte_val)
-        #self.step(0x0D)  # -> d1
-        #self.step(0x0A)  # -> d2
+        # self.step(0x0D)  # -> d1
+        # self.step(0x0A)  # -> d2
 
     def step(self, byte_val: int) -> str:
         symbol = self.classify_byte(byte_val)

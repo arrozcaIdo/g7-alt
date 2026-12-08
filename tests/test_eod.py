@@ -24,8 +24,13 @@ class EndOfDataDFATests(unittest.TestCase):
         self.assertEqual(machine.state, "d5")
 
     def test_malformed_dot_lines(self):
-        for data in (b"Hello\r\n.\n", b"Hello\r\n.\r", b"Hello\r\n..\r\n",
-                     b"Hello\r\n. \r\n", b"Hello\r\n .\r\n"):
+        for data in (
+            b"Hello\r\n.\n",
+            b"Hello\r\n.\r",
+            b"Hello\r\n..\r\n",
+            b"Hello\r\n. \r\n",
+            b"Hello\r\n .\r\n",
+        ):
             with self.subTest(data=data):
                 found, index = EndOfDataDFA().scan_stream(data)
                 self.assertFalse(found)

@@ -1,0 +1,263 @@
+/* Visualization and playback controls */
+.section-block {
+  margin-top: 43px;
+}
+.viz-panel {
+  overflow: hidden;
+}
+.viz-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 23px 25px;
+  border-bottom: 1px solid var(--line);
+}
+.mini-tabs {
+  display: flex;
+  gap: 5px;
+  border: 1px solid #294252;
+  border-radius: 9px;
+  padding: 3px;
+  background: #0a1b2a;
+}
+.mini-tab {
+  border: 0;
+  background: transparent;
+  color: #8fa9b7;
+  font-size: 11px;
+  font-weight: 720;
+  padding: 10px 13px;
+  border-radius: 7px;
+}
+.mini-tab.active {
+  background: #214348;
+  color: var(--mint);
+}
+.graph-stage {
+  padding: 5px 25px 17px;
+  position: relative;
+  background: radial-gradient(ellipse at 50% 50%, #142c37, #10202e 78%);
+  overflow: hidden;
+}
+.graph-stage:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(#7696a416 1px, transparent 1px);
+  background-size: 23px 23px;
+  pointer-events: none;
+}
+.graph-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 290px;
+  max-height: 480px;
+  position: relative;
+}
+.graph-line {
+  stroke: #365365;
+  stroke-width: 1.5;
+  fill: none;
+  opacity: 0.56;
+  transition:
+    stroke 0.2s,
+    opacity 0.2s;
+}
+.graph-line.is-traversed {
+  stroke: #43867f;
+  opacity: 0.48;
+  stroke-width: 2;
+}
+.graph-line.is-active {
+  stroke: var(--mint);
+  stroke-width: 3.9;
+  opacity: 1;
+  filter: drop-shadow(0 0 5px #77edca77);
+}
+.graph-line.is-invalid {
+  stroke: var(--red);
+  stroke-width: 3.9;
+  opacity: 1;
+}
+.graph-node circle {
+  fill: #132a38;
+  stroke: #537183;
+  stroke-width: 1.7;
+  transition:
+    fill 0.2s,
+    stroke 0.2s;
+}
+.graph-node text {
+  font: 750 15px var(--sans);
+  fill: #c6d9e0;
+}
+.graph-node .node-caption {
+  font: 550 10px var(--sans);
+  fill: #7f9caa;
+}
+.graph-node.visited circle {
+  fill: #183f41;
+  stroke: #4c9c8d;
+}
+.graph-node.current circle {
+  fill: #226458;
+  stroke: var(--mint);
+  stroke-width: 3;
+  filter: drop-shadow(0 0 8px #66e9c85c);
+}
+.graph-node.current text {
+  fill: #e5fff5;
+}
+.graph-node.invalid circle {
+  fill: #5a2a33;
+  stroke: var(--red);
+  stroke-width: 3;
+}
+.graph-node.invalid text {
+  fill: #ffe8e8;
+}
+.graph-node.trap-base circle {
+  stroke-dasharray: 4 4;
+}
+.graph-arrow {
+  fill: #38596a;
+}
+.graph-arrow.active {
+  fill: var(--mint);
+}
+.graph-arrow.invalid {
+  fill: var(--red);
+}
+.graph-label {
+  font: 650 10px var(--mono);
+  fill: var(--mint);
+  paint-order: stroke;
+  stroke: #0e2331;
+  stroke-width: 6px;
+}
+.graph-legend {
+  position: absolute;
+  left: 38px;
+  bottom: 18px;
+  display: flex;
+  gap: 20px;
+  font-size: 10px;
+  color: #99b2bd;
+}
+.graph-legend span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.legend-dot {
+  display: inline-block;
+  height: 9px;
+  width: 9px;
+  border-radius: 50%;
+  border: 2px solid;
+}
+.legend-dot.current {
+  background: #226458;
+  border-color: var(--mint);
+}
+.legend-dot.visited {
+  background: #24474a;
+  border-color: #69a89e;
+}
+.legend-dot.trap {
+  background: #5a2a33;
+  border-color: var(--red);
+}
+.timeline {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  border-top: 1px solid var(--line);
+  padding: 17px 25px;
+}
+.step-controls {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  flex: none;
+}
+.icon-control,
+.play-control {
+  border: 1px solid #385160;
+  background: #172c3a;
+  color: #d3e5e9;
+  border-radius: 8px;
+  height: 36px;
+}
+.icon-control {
+  width: 37px;
+  font-size: 17px;
+}
+.play-control {
+  font-size: 12px;
+  font-weight: 750;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.icon-control:not(:disabled):hover,
+.play-control:not(:disabled):hover {
+  border-color: var(--mint);
+  color: var(--mint);
+}
+.progress-control {
+  display: flex;
+  flex: 1;
+  gap: 14px;
+  align-items: center;
+  min-width: 0;
+}
+.progress-label {
+  font-size: 9px;
+  letter-spacing: 1.1px;
+  color: #72909e;
+  font-weight: 850;
+  white-space: nowrap;
+}
+.progress-control input {
+  accent-color: var(--mint);
+  flex: 1;
+  min-width: 40px;
+}
+.step-count {
+  font-size: 11px;
+  color: #b5c9d2;
+  font-family: var(--mono);
+  white-space: nowrap;
+}
+.step-inspector {
+  border-top: 1px solid var(--line);
+  padding: 18px 25px;
+  display: flex;
+  gap: 19px;
+  align-items: center;
+  font-size: 12px;
+  color: #b9cad4;
+  min-height: 69px;
+}
+.inspector-badge {
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: var(--mint);
+  font-weight: 850;
+  white-space: nowrap;
+}
+.step-inspector > div:nth-child(2) {
+  flex: 1;
+}
+.step-inspector code {
+  background: #1c3340;
+  color: #baf9dd;
+  padding: 8px 10px;
+  border-radius: 7px;
+  font-size: 11px;
+  white-space: nowrap;
+}

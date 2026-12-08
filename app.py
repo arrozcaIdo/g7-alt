@@ -6,13 +6,17 @@ from flask import Flask, jsonify, render_template, request
 
 from analyzer.eod_dfa import EndOfDataDFA
 from analyzer.parser import iter_wire_lines
-from analyzer.reporter import json_report, text_report
 from analyzer.smtp_dfa import ACCEPTING_STATE, INITIAL_STATE, STATE_NAMES, _TRANSITIONS
 from analyzer.validator import analyze_bytes
 
 ROOT = Path(__file__).resolve().parent
 TRANSCRIPTS = ROOT / "transcripts"
-SAMPLE_CATEGORIES = {"valid": "Valid sessions", "invalid": "Invalid sequences", "anomalies": "Malformed terminators"}
+SAMPLE_CATEGORIES = {
+    "valid": "Valid sessions",
+    "incomplete": "Incomplete sessions",
+    "invalid": "Invalid sequences",
+    "anomalies": "Malformed terminators",
+}
 MAX_TRANSCRIPT_BYTES = 1024 * 1024
 FILENAME = re.compile(r"[a-zA-Z0-9_-]+\.txt\Z")
 
@@ -26,46 +30,85 @@ app.config.update(
 
 @app.errorhandler(413)
 def too_large(_error):
-    return jsonify(error="Transcript or request is too large (maximum transcript: 1 MiB)."), 413
+    """Return a clear error for oversized transcript uploads."""
+    return (
+        jsonify(
+            error="Transcript or request is too large (maximum transcript: 1 MiB)."
+        ),
+        413,
+    )
+
 
 @app.get("/")
 def home():
+    """Render the transcript analyzer."""
     return render_template("index.html")
 
+
+@app.get("/how-it-works")
+def how_it_works():
+    """Render the DFA documentation page."""
+    return render_template("how-it-works.html")
+
+
 def sample_catalog() -> list[dict]:
+    """Build the categorized list of available sample transcripts."""
     categories = []
     for category, label in SAMPLE_CATEGORIES.items():
         directory = TRANSCRIPTS / category
         files = sorted(f for f in directory.glob("*.txt") if FILENAME.fullmatch(f.name))
-        categories.append({
-            "key": category,
-            "label": label,
-            "samples": [
-                {"id": f"{category}/{f.name}",
-                 "filename": f.name,
-                 "label": f.stem.replace("_", " ").title(),
-                 "bytes": f.stat().st_size}
-                for f in files
-            ],
-        })
+        categories.append(
+            {
+                "key": category,
+                "label": label,
+                "samples": [
+                    {
+                        "id": f"{category}/{f.name}",
+                        "filename": f.name,
+                        "label": f.stem.replace("_", " ").title(),
+                        "bytes": f.stat().st_size,
+                    }
+                    for f in files
+                ],
+            }
+        )
     return categories
+
 
 @app.get("/api/samples")
 def list_samples():
+    """Return the available transcript samples."""
     return jsonify(categories=sample_catalog())
+
 
 @app.get("/api/meta")
 def automata_metadata():
+    """Return the state and transition data used by the browser visualizers."""
     return jsonify(
-        smtp={"initial": INITIAL_STATE, "accepting": sorted(ACCEPTING_STATE),
-              "states": STATE_NAMES, "transitions": _TRANSITIONS},
-        eod={"initial": "d0", "accepting": ["d5"],
-             "states": {"d0": "Start", "d1": "CR", "d2": "CR LF",
-                        "d3": "CR LF .", "d4": "CR LF . CR", "d5": "Complete"},
-             "transitions": EndOfDataDFA.TRANSITIONS},
+        smtp={
+            "initial": INITIAL_STATE,
+            "accepting": sorted(ACCEPTING_STATE),
+            "states": STATE_NAMES,
+            "transitions": _TRANSITIONS,
+        },
+        eod={
+            "initial": "d0",
+            "accepting": ["d5"],
+            "states": {
+                "d0": "Start",
+                "d1": "CR",
+                "d2": "CR LF",
+                "d3": "CR LF .",
+                "d4": "CR LF . CR",
+                "d5": "Complete",
+            },
+            "transitions": EndOfDataDFA.TRANSITIONS,
+        },
     )
-    
+
+
 def get_sample_path(sample_id: str) -> Path | None:
+    """Resolve a validated sample ID to a transcript file."""
     try:
         category, filename = sample_id.split("/", 1)
     except ValueError:
@@ -75,22 +118,33 @@ def get_sample_path(sample_id: str) -> Path | None:
     path = TRANSCRIPTS / category / filename
     return path if path.is_file() else None
 
+
 @app.get("/api/sample-preview")
 def sample_preview():
+    """Return a sample transcript preview and its line-ending counts."""
     path = get_sample_path(request.args.get("id", ""))
     if path is None:
         return jsonify(error="Unknown sample transcript."), 404
     data = path.read_bytes()
-    return jsonify(filename=path.name, content=data.decode("utf-8", errors="replace"),
-                   line_endings=ending_counts(data))
-    
+    return jsonify(
+        filename=path.name,
+        content=data.decode("utf-8", errors="replace"),
+        line_endings=ending_counts(data),
+    )
+
+
 def ending_counts(data: bytes) -> dict[str, int]:
+    """Count CRLF, bare LF, and bare CR line endings in transcript bytes."""
     crlf = data.count(b"\r\n")
-    return {"crlf": crlf,
-            "bare_lf": data.count(b"\n") - crlf,
-            "bare_cr": data.count(b"\r") - crlf}
+    return {
+        "crlf": crlf,
+        "bare_lf": data.count(b"\n") - crlf,
+        "bare_cr": data.count(b"\r") - crlf,
+    }
+
 
 def obtain_transcript():
+    """Read transcript bytes from the selected input source."""
     mode = request.form.get("source", "")
     if mode == "sample":
         sample_id = request.form.get("sample_id", "")
@@ -116,13 +170,17 @@ def obtain_transcript():
         if not contents.strip():
             return None, None, "Paste an SMTP transcript first."
         if request.form.get("line_endings", "crlf") == "crlf":
-            contents = contents.replace("\r\n", "\n").replace("\r", "\n").replace("\n", "\r\n")
+            contents = (
+                contents.replace("\r\n", "\n").replace("\r", "\n").replace("\n", "\r\n")
+            )
         return contents.encode("utf-8"), "pasted_transcript.txt", None
 
-    return None, None, "Select upload, paste, or sample input."   
+    return None, None, "Select upload, paste, or sample input."
+
 
 @app.post("/api/analyze")
 def analyze_transcript():
+    """Validate the submitted transcript and return analysis details."""
     data, filename, error = obtain_transcript()
 
     if error:
@@ -133,21 +191,20 @@ def analyze_transcript():
 
     result = analyze_bytes(data, source=filename)
     payload = result.as_dict()
+    physical_lines = sum(1 for _ in iter_wire_lines(data))
+    evaluated_lines = result.anomaly.line if result.anomaly else physical_lines
 
     return jsonify(
         analysis=payload,
         metrics={
             "transitions": len(result.trace),
-            "physical_lines": sum(1 for _ in iter_wire_lines(data)),
+            "physical_lines": physical_lines,
+            "evaluated_lines": evaluated_lines,
             "data_bytes_scanned": getattr(result, "eod_total", None),
             "eod_displayed": len(payload["eod_trace"]),
             "line_endings": ending_counts(data),
         },
         transcript=data.decode("utf-8", errors="replace"),
-        reports={
-            "text": text_report(result),
-            "json": json_report(result),
-        },
     )
 
 

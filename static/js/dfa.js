@@ -1,113 +1,385 @@
 (function () {
-  'use strict';
-  const NS = 'http://www.w3.org/2000/svg';
-  const mainPositions = {
-    qT:[75,85], q14:[355,85], q10:[570,85], q11:[840,85], 
-    q12:[1025,85], q0:[100,256],q1:[276,256],q2:[452,256],
-    q3:[628,256],q4:[804,256],q5:[980,256], q9:[157,423],
-    q8:[355,423],q13:[553,423],q7:[755,423],q6:[964,423]
+  "use strict";
+
+  // SVG namespace used to create diagram elements.
+  const NS = "http://www.w3.org/2000/svg";
+
+  // Node coordinates for each DFA layout.
+  const main = {
+    q0: [65, 210],
+    q1: [255, 210],
+    q2: [465, 210],
+    q3: [710, 210],
+    q4: [710, 405],
+    q5: [465, 405],
+    q6: [255, 405],
+    q7: [65, 405],
+    q13: [65, 610],
+    q8: [255, 610],
+    q9: [465, 610],
+    q10: [1030, 210],
+    q11: [1030, 405],
+    q12: [1030, 610],
+    q14: [465, 65],
+    qT: [950, 65],
   };
-  const eodPositions = {d0:[95,242],d1:[277,242],d2:[460,242],d3:[643,242],d4:[827,242],d5:[1010,242]};
-  const eodCaption = {d0:'START',d1:'CR',d2:'CR LF',d3:'CR LF .',d4:'CR LF . CR',d5:'COMPLETE'};
-  function svgEl(tag, attrs = {}, text) {
-    const el = document.createElementNS(NS, tag);
-    for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, String(value));
-    if (text !== undefined) el.textContent = text;
-    return el;
-  }
-  function edgePath(from, to, positions, mode, isMuted = false) {
-    const a = positions[from], b = positions[to];
-    if (!a || !b) return '';
-    const radius = mode === 'main' ? 26 : 29;
-    if (from === to) {
-      const [x,y] = a;
-      return `M ${x+12} ${y-23} C ${x+49} ${y-87}, ${x-50} ${y-87}, ${x-12} ${y-23}`;
+  const eod = Object.fromEntries(
+    Array.from({ length: 6 }, (_, i) => [`d${i}`, [75 + i * 190, 145]]),
+  );
+
+  // Display labels for the End-of-Data states.
+  const captions = [
+    "Start",
+    "CR",
+    "CR LF",
+    "CR LF .",
+    "CR LF . CR",
+    "Complete",
+  ];
+  // Main routes use [source, destination, path, label x, label y].
+  const mainRoutes = [
+    ["q0", "q1", "M 95 210 H 220", 157, 197],
+    ["q1", "q2", "M 285 210 H 430", 357, 197],
+    ["q2", "q3", "M 495 210 H 675", 585, 197],
+    ["q3", "q2", "M 683 227 Q 587 300 492 231", 587, 275],
+    ["q3", "q14", "M 684 193 L 496 83", 600, 120],
+    ["q14", "q1", "M 440 83 L 282 190", 340, 120],
+    ["q3", "q10", "M 736 195 Q 870 135 1000 195", 870, 151],
+    ["q10", "q3", "M 1004 226 Q 870 285 740 226", 870, 280],
+    ["q3", "q4", "M 710 240 V 370", 766, 320],
+    ["q4", "q5", "M 680 405 H 500", 590, 392],
+    ["q5", "q6", "M 435 405 H 290", 362, 392],
+    ["q6", "q7", "M 225 405 H 100", 162, 392],
+    ["q7", "q6", "M 90 423 Q 160 485 230 423", 160, 475],
+    ["q5", "q2", "M 465 375 V 245", 510, 330],
+    ["q7", "q2", "M 88 385 Q 225 300 435 225", 245, 305],
+    ["q7", "q13", "M 65 435 V 575", 100, 520],
+    ["q13", "q8", "M 95 610 H 220", 157, 597],
+    ["q8", "q9", "M 285 610 H 430", 357, 597],
+    ["q9", "q3", "M 489 591 C 610 525 640 340 691 240", 610, 510],
+    ["q3", "q11", "M 735 229 L 1002 385", 875, 323],
+    ["q11", "q12", "M 1030 435 V 575", 945, 520],
+    ["q8", "q8", "M 238 585 C 195 505 315 505 272 582", 255, 515],
+  ];
+
+  // End-of-Data routes use the same coordinate format.
+  const eodRoutes = [
+    ...Array.from({ length: 5 }, (_, i) => [
+      `d${i}`,
+      `d${i + 1}`,
+      `M ${105 + i * 190} 145 H ${230 + i * 190}`,
+      170 + i * 190,
+      132,
+    ]),
+    ...[0, 1].map((i) => [
+      `d${i}`,
+      `d${i}`,
+      `M ${60 + i * 190} 119 C ${15 + i * 190} 45 ${135 + i * 190} 45 ${90 + i * 190} 116`,
+      75 + i * 190,
+      58,
+    ]),
+    ["d2", "d1", "M 435 164 C 410 250 310 250 280 170", 360, 240],
+    ["d4", "d1", "M 815 168 C 770 370 300 370 260 180", 540, 335],
+  ];
+
+  // Creates an SVG element with optional attributes and text.
+  function el(tag, attrs = {}, text) {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      n.setAttribute(k, String(v));
     }
-    const dx=b[0]-a[0],dy=b[1]-a[1],length=Math.hypot(dx,dy)||1;
-    const ux=dx/length,uy=dy/length;
-    const x1=a[0]+ux*radius,y1=a[1]+uy*radius,x2=b[0]-ux*(radius+7),y2=b[1]-uy*(radius+7);
-    if (mode==='eod' && dy===0 && dx>0 && !isMuted) return `M ${x1} ${y1} L ${x2} ${y2}`;
-    const curv = mode==='eod' ? (dx<0 ? -80 : 22) :
-      (Math.abs(dx)>235 ? (dx<0 ? -37 : 39) : Math.abs(dy)>100 ? 19 : 0);
-    const midx=(x1+x2)/2, midy=(y1+y2)/2;
-    return `M ${x1} ${y1} Q ${midx - uy*curv} ${midy + ux*curv} ${x2} ${y2}`;
-  }
-  function baseEdges(mode, model) {
-    const edges=[];
-    for (const [state, transitions] of Object.entries(model.transitions || {})) {
-      for (const [symbol,to] of Object.entries(transitions)) {
-        if (mode==='main' && state==='qT') continue;
-        if (mode==='eod') {
-          if (state==='d5' || to===state || to==='d0' || (state==='d4' && to==='d1')) continue;
-          if (!['CR','LF','DOT'].includes(symbol)) continue;
-        }
-        if (!edges.some(e=>e.from===state&&e.to===to)) edges.push({from:state,to,symbol});
-      }
+    if (text !== undefined) {
+      n.textContent = text;
     }
-    return edges;
+    return n;
   }
+
+  // Adds the arrowhead markers used by transition paths.
   function defs(svg) {
-    const d=svgEl('defs');
-    for (const [name,color] of [['arrow-muted','#395e6e'],['arrow-active','#77edca'],['arrow-invalid','#ff888b']]) {
-      const m=svgEl('marker',{id:name,markerWidth:7,markerHeight:7,refX:6,refY:3,orient:'auto',markerUnits:'userSpaceOnUse'});
-      m.append(svgEl('path',{d:'M 0 0 L 6 3 L 0 6 Z',fill:color}));d.append(m);
+    const d = el("defs");
+    for (const [id, color] of [
+      ["muted", "#648e91"],
+      ["active", "#77edca"],
+      ["invalid", "#ff888b"],
+    ]) {
+      const m = el("marker", {
+        id: `dfa-arrow-${id}`,
+        markerWidth: 8,
+        markerHeight: 8,
+        refX: 7,
+        refY: 4,
+        orient: "auto",
+        markerUnits: "userSpaceOnUse",
+      });
+      m.append(el("path", { d: "M0 0 L7 4 L0 8 Z", fill: color }));
+      d.append(m);
     }
     svg.append(d);
   }
-  function makePath(svg, d, kind, muted = false) {
-    const p=svgEl('path',{d,class:`graph-line${kind?' '+kind:''}`,'marker-end':kind==='is-invalid'?'url(#arrow-invalid)':kind==='is-active'?'url(#arrow-active)':'url(#arrow-muted)'});
-    if(muted)p.setAttribute('stroke-dasharray','4 7');
+
+  // Adds a transition path and selects its arrowhead color.
+  function path(svg, d, kind = "") {
+    const p = el("path", {
+      d,
+      class: `graph-line ${kind}`,
+      "marker-end": `url(#dfa-arrow-${kind === "is-invalid" ? "invalid" : kind === "is-active" ? "active" : "muted"})`,
+    });
     svg.append(p);
     return p;
   }
-  function edgeLabel(svg, from, to, symbol, positions) {
-    if (!symbol || !positions[from] || !positions[to])return;
-    const a=positions[from],b=positions[to];
-    const x=from===to?a[0]:((a[0]+b[0])/2), y=from===to?a[1]-80:((a[1]+b[1])/2 -18);
-    const g=svgEl('g');
-    const label=svgEl('text',{x,y,'text-anchor':'middle',class:'graph-label'},symbol);
-    g.append(label);svg.append(g);
+
+  // Adds a transition label to the SVG.
+  function label(svg, x, y, text, kind = "") {
+    svg.append(
+      el(
+        "text",
+        {
+          x,
+          y,
+          "text-anchor": "middle",
+          class: `graph-label dfa-edge-label ${kind}`,
+        },
+        text,
+      ),
+    );
   }
-  function node(svg, state, caption, x,y,isCurrent,isVisited,isBad,isTrap) {
-    const group=svgEl('g',{class:['graph-node',isCurrent?'current':'',isVisited?'visited':'',isBad?'invalid':'',isTrap?'trap-base':''].filter(Boolean).join(' ')});
-    group.append(svgEl('circle',{cx:x,cy:y,r:isCurrent?27:25}));
-    group.append(svgEl('text',{x,y:y+5,'text-anchor':'middle'},state));
-    group.append(svgEl('text',{x,y:y+47,'text-anchor':'middle',class:'node-caption'},caption));
-    group.append(svgEl('title',{},`${state}: ${caption}`));
-    svg.append(group);
+
+  // Adds an explanatory note to the SVG.
+  function note(svg, x, y, text, kind = "") {
+    svg.append(
+      el(
+        "text",
+        { x, y, "text-anchor": "middle", class: `dfa-note ${kind}` },
+        text,
+      ),
+    );
   }
-  function render(svg, mode, metadata, steps, index) {
-    if (!svg || !metadata) return;
-    const model=metadata[mode==='main'?'smtp':'eod'];
-    if(!model)return;
-    const pos=mode==='main'?mainPositions:eodPositions;
-    svg.replaceChildren();defs(svg);
-    const startState=(mode==='eod' && steps.length && steps[0].index>1) ? steps[0].from_state : model.initial;
-    const visited=new Set([startState]);
-    for(let i=0;i<index;i++)if(steps[i]){visited.add(steps[i].from_state);visited.add(steps[i].to_state);}
-    const current= index>0 ? steps[index-1].to_state : startState;
-    const active=index>0?steps[index-1]:null;
-    const bad=mode==='main' && active && active.to_state==='qT';
-    const edges=baseEdges(mode,model);
-    const visitedPairs=new Set(steps.slice(0,Math.max(0,index-1)).map(s=>`${s.from_state}:${s.to_state}`));
-    for(const e of edges){
-      const status=visitedPairs.has(`${e.from}:${e.to}`)?'is-traversed':'';
-      makePath(svg,edgePath(e.from,e.to,pos,mode),status);
+
+  // Builds a route for a transition without a predefined path.
+  function dynamicRoute(from, to, pos, mode) {
+    const a = pos[from];
+    const b = pos[to];
+    if (!a || !b) {
+      return null;
     }
-    if(mode==='eod'){
-      // A representative backward fallback, plus note that omitted byte classes reset.
-      makePath(svg,edgePath('d4','d1',pos,mode,true),'',true);
-      svg.append(svgEl('text',{x:555,y:95,'text-anchor':'middle',fill:'#7593a3','font-size':13},'Other byte classes reset progress or return to d1'));
+
+    const [x, y] = a;
+    const [u, v] = b;
+    if (from === to) {
+      return [
+        from,
+        to,
+        `M ${x - 15} ${y - 26} C ${x - 60} ${y - 100} ${x + 60} ${y - 100} ${x + 15} ${y - 30}`,
+        x,
+        y - 90,
+      ];
     }
-    if(active){
-      makePath(svg,edgePath(active.from_state,active.to_state,pos,mode),bad?'is-invalid':'is-active');
-      edgeLabel(svg,active.from_state,active.to_state,mode==='main'?active.symbol:active.byte_class,pos);
+
+    if (mode === "eod" && to === "d0") {
+      const h = 285 + Number(from.slice(1)) * 15;
+      return [
+        from,
+        to,
+        `M ${x - 15} ${y + 26} C ${x - 30} ${h} 90 ${h} 75 180`,
+        (x + 75) / 2,
+        (y + 26) * 0.25 + h * 0.75 + 18,
+      ];
     }
-    for (const [id,[x,y]] of Object.entries(pos)) {
-      const name=model.states[id] || eodCaption[id] || id;
-      node(svg,id,name,x,y,id===current,visited.has(id),bad&&id==='qT',id==='qT');
-    }
-    svg.setAttribute('aria-label',mode==='main'?`Main SMTP DFA: currently ${current} (${model.states[current]||''})`:`End-of-Data DFA: currently ${current}`);
+
+    const dx = u - x;
+    const dy = v - y;
+    const length = Math.hypot(dx, dy);
+    const ux = dx / length;
+    const uy = dy / length;
+    const sx = x + 30 * ux;
+    const sy = y + 30 * uy;
+    const ex = u - 35 * ux;
+    const ey = v - 35 * uy;
+    const bend = 65;
+    const cx = (sx + ex) / 2 - uy * bend;
+    const cy = (sy + ey) / 2 + ux * bend;
+    return [
+      from,
+      to,
+      `M ${sx} ${sy} Q ${cx} ${cy} ${ex} ${ey}`,
+      (sx + ex) / 4 + cx / 2,
+      (sy + ey) / 4 + cy / 2 - 12,
+    ];
   }
-  window.ALTGraph={render};
+
+  // Animates a marker along a route unless reduced motion is enabled.
+  function animate(svg, p, bad, duration) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+    const length = p.getTotalLength();
+    if (!length) {
+      return;
+    }
+    const start = p.getPointAtLength(0);
+    const dot = el("circle", {
+      r: 4.5,
+      cx: start.x,
+      cy: start.y,
+      class: `transition-packet${bad ? " invalid" : ""}`,
+      "pointer-events": "none",
+      "aria-hidden": "true",
+    });
+    svg.append(dot);
+    let t0;
+    // Advances the marker along the route.
+    function tick(t) {
+      if (!dot.isConnected) {
+        return;
+      }
+      if (t0 === undefined) {
+        t0 = t;
+      }
+      const f = Math.min(1, (t - t0) / Math.max(1, duration));
+      const point = p.getPointAtLength(f * length);
+      dot.setAttribute("cx", point.x);
+      dot.setAttribute("cy", point.y);
+      if (f < 1) {
+        requestAnimationFrame(tick);
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+
+  // Renders the selected DFA and highlights its current transition.
+  function render(svg, mode, metadata, steps = [], index = 0, interval = 1000) {
+    if (!svg || !metadata) {
+      return;
+    }
+    const isMain = mode === "main";
+    const model = metadata[isMain ? "smtp" : "eod"];
+    if (!model) {
+      return;
+    }
+    const pos = isMain ? main : eod;
+    const routes = isMain ? mainRoutes : eodRoutes;
+    svg.replaceChildren();
+    const column = svg.closest(".graph-column");
+    if (column) {
+      column.classList.toggle("is-eod", !isMain);
+      const trap = column.querySelector(".graph-legend .legend-dot.trap");
+      if (trap) {
+        trap.parentElement.hidden = !isMain;
+      }
+    }
+    svg.setAttribute("viewBox", isMain ? "0 0 1110 730" : "0 0 1110 395");
+    svg.style.setProperty("--transition-duration", `${interval * 0.85}ms`);
+    defs(svg);
+    const start =
+      !isMain && steps.length && steps[0].index > 1
+        ? steps[0].from_state
+        : model.initial;
+    const active = index > 0 ? steps[index - 1] : null;
+    const current = active ? active.to_state : start;
+    const bad = isMain && current === "qT";
+    const visited = new Set([start]);
+    const pairs = new Set();
+    for (const s of steps.slice(0, index)) {
+      visited.add(s.from_state);
+      visited.add(s.to_state);
+      pairs.add(`${s.from_state}:${s.to_state}`);
+    }
+    const labels = [];
+    let activePath = null;
+    const visible = routes.filter((r) =>
+      Object.values(model.transitions[r[0]] || {}).includes(r[1]),
+    );
+    const key = (r) => `${r[0]}:${r[1]}`;
+    const activeKey = active ? `${active.from_state}:${active.to_state}` : "";
+    path(svg, isMain ? "M 8 210 H 30" : "M 8 145 H 40");
+    for (const r of visible) {
+      const [from, to, d] = r;
+      if (key(r) !== activeKey) {
+        path(svg, d, pairs.has(key(r)) ? "is-traversed" : "");
+      }
+    }
+    if (active) {
+      const r =
+        visible.find((r) => key(r) === activeKey) ||
+        dynamicRoute(active.from_state, active.to_state, pos, mode);
+      if (r) {
+        activePath = path(svg, r[2], bad ? "is-invalid" : "is-active");
+        labels.push([
+          r[3],
+          r[4],
+          isMain ? active.symbol : active.byte_class,
+          bad ? "invalid" : "active",
+        ]);
+      }
+    }
+    for (const [id, [x, y]] of Object.entries(pos)) {
+      const g = el("g", {
+        class: [
+          "graph-node",
+          id === current ? "current" : "",
+          visited.has(id) ? "visited" : "",
+          bad && id === "qT" ? "invalid" : "",
+          id === "qT" ? "trap-base" : "",
+        ]
+          .filter(Boolean)
+          .join(" "),
+      });
+      g.append(el("circle", { cx: x, cy: y, r: 30 }));
+      if (id === (isMain ? "q12" : "d5")) {
+        g.append(
+          el("circle", { cx: x, cy: y, r: 24, class: "dfa-accept-ring" }),
+        );
+      }
+      g.append(el("text", { x, y: y + 5, "text-anchor": "middle" }, id));
+      const name = isMain
+        ? model.states[id] || id
+        : captions[Number(id.slice(1))];
+      if (id !== "qT") {
+        g.append(
+          el(
+            "text",
+            { x, y: y + 47, "text-anchor": "middle", class: "node-caption" },
+            name,
+          ),
+        );
+      }
+      g.append(el("title", {}, `${id}: ${name}`));
+      svg.append(g);
+    }
+    for (const args of labels) {
+      label(svg, ...args);
+    }
+    if (isMain) {
+      note(svg, 950, 118, "Undefined transitions → qT", "trap");
+      note(
+        svg,
+        555,
+        724,
+        "Additional valid RSET / QUIT transitions appear when executed.",
+      );
+    } else {
+      note(
+        svg,
+        555,
+        22,
+        "Each state tracks the matched prefix of CR LF DOT CR LF.",
+      );
+      note(svg, 1025, 77, "Emits END_OF_DATA");
+      note(svg, 1025, 94, "and halts");
+      note(
+        svg,
+        555,
+        385,
+        "Additional reset transitions to d0 appear when executed.",
+      );
+    }
+    if (activePath) {
+      animate(svg, activePath, bad, interval * 0.85);
+    }
+    svg.setAttribute(
+      "aria-label",
+      `${isMain ? "Main SMTP" : "End-of-Data"} DFA: currently ${current}`,
+    );
+  }
+  window.ALTGraph = { render };
 })();

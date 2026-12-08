@@ -1,6 +1,6 @@
-#galing kay chatgbb
+# galing kay chatgbb
 
-"""Generate 30 synthetic SMTP transcripts while preserving exact CR/LF bytes.
+"""Generate SMTP transcript fixtures while preserving exact CR/LF bytes.
 
 These are classroom fixtures, not independent real-world verification data.
 """
@@ -33,23 +33,60 @@ TX = MAIL + RCPT + START_DATA + BODY + ACCEPT
 valid = {
     "01_basic": GREET + TX + QUIT,
     "02_helo": GREET_HELO + TX + QUIT,
-    "03_multi_rcpt": GREET + MAIL + RCPT + ["C: RCPT TO:<two@example.com>", "S: 250 OK"] + START_DATA + BODY + ACCEPT + QUIT,
+    "03_multi_rcpt": GREET
+    + MAIL
+    + RCPT
+    + ["C: RCPT TO:<two@example.com>", "S: 250 OK"]
+    + START_DATA
+    + BODY
+    + ACCEPT
+    + QUIT,
     "04_empty_body": GREET + MAIL + RCPT + START_DATA + ["C: ."] + ACCEPT + QUIT,
-    "05_tls": GREET + ["C: STARTTLS", "S: 220 Go ahead", "C: EHLO client.example.com", "S: 250 Hello again"] + TX + QUIT,
+    "05_tls": GREET
+    + [
+        "C: STARTTLS",
+        "S: 220 Go ahead",
+        "C: EHLO client.example.com",
+        "S: 250 Hello again",
+    ]
+    + TX
+    + QUIT,
     "06_reset": GREET + MAIL + ["C: RSET", "S: 250 Reset done"] + TX + QUIT,
     "07_two_messages": GREET + TX + TX + QUIT,
-    "08_repeat_ehlo": GREET + MAIL + ["C: EHLO client.example.com", "S: 250 Hello again"] + TX + QUIT,
-    "09_dot_stuffed": GREET + MAIL + RCPT + START_DATA + ["C: ..Not the terminator", "C: ."] + ACCEPT + QUIT,
-    "10_body_numeric_text": GREET + MAIL + RCPT + START_DATA + ["C: 250 OK", "C: ."] + ACCEPT + QUIT,
+    "08_repeat_ehlo": GREET
+    + MAIL
+    + ["C: EHLO client.example.com", "S: 250 Hello again"]
+    + TX
+    + QUIT,
+    "09_dot_stuffed": GREET
+    + MAIL
+    + RCPT
+    + START_DATA
+    + ["C: ..Not the terminator", "C: ."]
+    + ACCEPT
+    + QUIT,
+    "10_body_numeric_text": GREET
+    + MAIL
+    + RCPT
+    + START_DATA
+    + ["C: 250 OK", "C: ."]
+    + ACCEPT
+    + QUIT,
 }
 invalid = {
     "01_no_server_greeting": ["C: EHLO client.example.com"] + GREET,
     "02_rcpt_before_sender": GREET + ["C: RCPT TO:<recipient@example.com>"] + QUIT,
     "03_data_before_rcpt": GREET + MAIL + ["C: DATA"],
-    "04_missing_sender_reply": GREET + ["C: MAIL FROM:<sender@example.com>", "C: RCPT TO:<recipient@example.com>"],
-    "05_missing_greeting_reply": ["S: 220 Ready", "C: EHLO client.example.com", "C: MAIL FROM:<sender@example.com>"],
+    "04_missing_sender_reply": GREET
+    + ["C: MAIL FROM:<sender@example.com>", "C: RCPT TO:<recipient@example.com>"],
+    "05_missing_greeting_reply": [
+        "S: 220 Ready",
+        "C: EHLO client.example.com",
+        "C: MAIL FROM:<sender@example.com>",
+    ],
     "06_unmodeled_noop": GREET + ["C: NOOP"],
-    "07_reply_550": GREET + ["C: MAIL FROM:<sender@example.com>", "S: 550 Mailbox unavailable"],
+    "07_reply_550": GREET
+    + ["C: MAIL FROM:<sender@example.com>", "S: 550 Mailbox unavailable"],
     "08_354_without_data": GREET + MAIL + RCPT + ["S: 354 Send message"],
     "09_after_session_close": GREET + QUIT + ["C: MAIL FROM:<sender@example.com>"],
     "10_duplicate_mail_from": GREET + MAIL + ["C: MAIL FROM:<another@example.com>"],
@@ -69,13 +106,17 @@ anomalies = {
     "09_crcrlf_after_dot": ["C: Message", ("C: .", b"\r\r\n")],
     "10_missing_dot": ["C: Message", "C: Message ended"],
 }
+incomplete = {
+    "01_after_greeting": GREET,
+}
 
 for group, data in (("valid", valid), ("invalid", invalid)):
     for name, lines in data.items():
         write(group, name, lines)
 for name, body in anomalies.items():
-    write("anomalies", name,
-          GREET + MAIL + RCPT + START_DATA + body + ACCEPT + QUIT)
+    write("anomalies", name, GREET + MAIL + RCPT + START_DATA + body + ACCEPT + QUIT)
+for name, lines in incomplete.items():
+    write("incomplete", name, lines)
 
 if __name__ == "__main__":
-    print("Generated 10 valid, 10 invalid, and 10 anomalous SMTP transcripts.")
+    print("Generated 10 valid, 10 invalid, 10 anomalous, and 1 incomplete transcript.")

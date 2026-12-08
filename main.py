@@ -20,8 +20,9 @@ symbols = [
     "END_OF_DATA",
     "MSG_ACCEPTED",
     "QUIT",
-    "SESSION_CLOSED"
+    "SESSION_CLOSED",
 ]
+
 
 def run_demo() -> int:
     state = "q0"
@@ -43,18 +44,31 @@ def run_demo() -> int:
         print("Final Status: INCOMPLETE")
     return 0 if state == "q12" else 1
 
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Validate pre-captured SMTP .txt transcripts using two DFAs."
     )
-    parser.add_argument("transcript", nargs="?", type=Path,
-                        help="SMTP transcript (.txt). Omit to run the original symbol demo.")
-    parser.add_argument("--demo", action="store_true",
-                        help="Run the group's original hard-coded symbol sequence.")
-    parser.add_argument("--json", action="store_true",
-                        help="Print a machine-readable JSON report.")
-    parser.add_argument("--output", "-o", type=Path,
-                        help="Save an analysis report to the selected file.")
+    parser.add_argument(
+        "transcript",
+        nargs="?",
+        type=Path,
+        help="SMTP transcript (.txt). Omit to run the original symbol demo.",
+    )
+    parser.add_argument(
+        "--demo",
+        action="store_true",
+        help="Run the group's original hard-coded symbol sequence.",
+    )
+    parser.add_argument(
+        "--json", action="store_true", help="Print a machine-readable JSON report."
+    )
+    parser.add_argument(
+        "--output",
+        "-o",
+        type=Path,
+        help="Save an analysis report to the selected file.",
+    )
     args = parser.parse_args(argv)
 
     if args.demo or args.transcript is None:
@@ -84,4 +98,3 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-
