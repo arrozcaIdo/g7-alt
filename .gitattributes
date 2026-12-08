@@ -1,0 +1,6 @@
+
+# Normalize source files in the Git repository
+* text=auto eol=lf
+
+# Preserve SMTP transcript bytes and intentional whitespace
+transcripts/** -text !eol whitespace=cr-at-eol,-blank-at-eol,-blank-at-eof,-space-before-tab

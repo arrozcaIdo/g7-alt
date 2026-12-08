@@ -1,0 +1,200 @@
+/* Documentation layout only. Shared components inherit style.css. */
+/* Page layout and section navigation */
+.docs {
+  min-width: 0;
+}
+.docs-page .sidebar {
+  overflow-y: auto;
+}
+.docs-nav {
+  gap: 2px;
+}
+.docs-nav .side-link {
+  padding-block: 8px;
+}
+.docs-section {
+  margin: 0 0 42px;
+  scroll-margin-top: 90px;
+}
+.docs-pad {
+  padding: 24px;
+  min-width: 0;
+}
+.docs h3 {
+  font-size: 19px;
+  line-height: 1.3;
+  margin: 0 0 10px;
+}
+
+/* Documentation content and diagrams */
+.docs-section p,
+.docs-section li {
+  color: var(--muted);
+  line-height: 1.7;
+}
+.docs-section p {
+  margin: 0 0 16px;
+}
+.docs-section p:last-child {
+  margin-bottom: 0;
+}
+.docs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 19px;
+}
+.docs-flow {
+  display: grid;
+  gap: 14px;
+  text-align: center;
+}
+.docs-flow > div,
+.docs-flow article {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px;
+  background: var(--panel-2);
+}
+.docs-flow .docs-grid {
+  margin: 18px 0;
+}
+.docs-flow small,
+.docs-flow > span {
+  color: var(--mint);
+  font-family: var(--mono);
+}
+.docs-flow small {
+  display: block;
+  margin-bottom: 10px;
+}
+.docs-flow > span {
+  font-size: 24px;
+}
+.docs-sequence {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 16px;
+  margin: 18px 0;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  color: var(--muted);
+}
+.docs code {
+  color: var(--mint);
+}
+
+/* Interactive DFA demos */
+.docs-demo {
+  margin-top: 24px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+.demo-state {
+  padding: 16px;
+  border: 1px solid #367565;
+  border-radius: 11px;
+  background: #123034;
+  color: var(--mint);
+  font: 600 18px var(--mono);
+  overflow-wrap: anywhere;
+  margin-bottom: 12px;
+}
+.demo-state.trap {
+  color: var(--red);
+  border-color: var(--red);
+  background: #402932;
+}
+.demo-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: end;
+}
+.demo-controls label {
+  display: grid;
+  gap: 6px;
+  flex: 1;
+  min-width: min(100%, 180px);
+}
+.demo-controls .field-label {
+  margin: 0;
+}
+.demo-controls .btn {
+  min-height: 46px;
+}
+.demo-log {
+  max-height: 180px;
+  overflow: auto;
+  padding-left: 30px;
+  font: 13px/1.7 var(--mono);
+}
+.demo-log:empty {
+  display: none;
+}
+.demo-table {
+  overflow: auto;
+  max-height: 340px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+}
+.docs summary {
+  cursor: pointer;
+  color: var(--mint);
+  padding: 12px 0;
+}
+
+/* Steps, outcomes, and reference links */
+.docs-steps {
+  padding-left: 22px;
+  margin: 0;
+}
+.docs-steps li {
+  padding: 5px 0;
+}
+.outcomes {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.docs .ok {
+  color: var(--mint);
+}
+.docs .bad {
+  color: var(--red);
+}
+.docs .warn {
+  color: var(--amber);
+}
+.docs-link {
+  display: inline-block;
+  color: var(--mint);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.docs-steps + .docs-link {
+  margin-top: 16px;
+}
+
+/* Responsive documentation layout */
+@media (max-width: 1000px) {
+  .outcomes {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 700px) {
+  .docs-grid {
+    grid-template-columns: 1fr;
+  }
+  .docs-pad {
+    padding: 16px;
+  }
+  .docs-demo {
+    padding: 12px;
+  }
+  .docs-section {
+    margin-bottom: 30px;
+  }
+}

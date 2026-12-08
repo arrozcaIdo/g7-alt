@@ -1,0 +1,219 @@
+/* Trace, transcript, and diagnostics */
+.details-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.13fr) minmax(0, 0.87fr);
+  gap: 18px;
+}
+.detail-panel-title {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  padding: 22px 23px;
+  border-bottom: 1px solid var(--line);
+}
+.counter-pill {
+  background: #19343c;
+  color: #83dcc4;
+  border-radius: 30px;
+  padding: 7px 11px;
+  font-size: 10px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.viewer-label {
+  font: 10px var(--mono);
+  color: #668999;
+}
+.table-scroll {
+  max-height: 422px;
+  overflow: auto;
+}
+.trace-table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+}
+.trace-table thead {
+  background: #132836;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.trace-table th {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #7294a4;
+  padding: 14px 15px;
+  white-space: nowrap;
+}
+.trace-table td {
+  font: 11px var(--mono);
+  border-top: 1px solid #1b3242;
+  padding: 13px 15px;
+  color: #bdd0d9;
+  white-space: nowrap;
+}
+.trace-table tr.clickable {
+  cursor: pointer;
+}
+.trace-table tr.clickable:hover {
+  background: #16313a;
+}
+.trace-table tr.active-row {
+  background: #1c3c41;
+}
+.trace-table tr.active-row td {
+  color: #9aefd6;
+}
+.trace-table tr.bad-row td {
+  color: #fba9ae;
+}
+.trace-table .empty-trace {
+  font: 12px var(--sans);
+  text-align: center;
+  color: #7f99a6;
+  padding: 64px 15px;
+}
+.trace-table .code-strong {
+  font-weight: 800;
+  color: #bfe1ed;
+}
+.transcript-view {
+  height: 301px;
+  overflow: auto;
+  background: #0b1a26;
+  padding: 12px 0;
+}
+.empty-viewer {
+  color: #7792a3;
+  font-size: 12px;
+  text-align: center;
+  padding: 98px 5px;
+}
+.source-line {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  gap: 13px;
+  padding: 3px 15px;
+  min-height: 24px;
+  align-items: start;
+  font: 11px/1.6 var(--mono);
+}
+.source-line .source-number {
+  color: #4b7587;
+  text-align: right;
+  user-select: none;
+}
+.source-line .source-value {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #99bfc9;
+}
+.source-line.highlight-line {
+  background: #1c433e;
+}
+.source-line.highlight-line .source-value {
+  color: #bcf5e1;
+}
+.source-line.bad-line {
+  background: #472b31;
+}
+.source-line.bad-line .source-value {
+  color: #ffd2d3;
+}
+.anomaly-box {
+  background: #39252d;
+  border: 1px solid #80515e;
+  border-radius: 11px;
+  margin: 14px;
+  padding: 15px;
+}
+.anomaly-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #ffaaa8;
+}
+.anomaly-heading span {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #713842;
+  height: 21px;
+  width: 21px;
+  font-size: 13px;
+  font-weight: 800;
+}
+.anomaly-heading b {
+  font-size: 12px;
+}
+.anomaly-box p {
+  color: #e7b9bd;
+  line-height: 1.65;
+  font-size: 11px;
+}
+.anomaly-box #anomaly-details {
+  font: 13px/1.8 var(--mono);
+  color: #e6aeb5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin-top: 10px;
+}
+.incomplete-box {
+  border: 1px solid #755c40;
+  background: #392f26;
+  padding: 15px;
+  border-radius: 11px;
+  margin: 14px;
+  color: var(--amber);
+}
+.incomplete-box p {
+  font-size: 11px;
+  color: #dfc3a8;
+}
+
+/* Secondary button variant */
+.btn-outline {
+  border-color: #547479;
+  color: #c6e6e3;
+  background: #153542;
+}
+.btn-outline:not(:disabled):hover {
+  background: #1c4c51;
+  border-color: var(--mint);
+}
+
+/* About section and footer */
+.about-strip {
+  margin-top: 35px;
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 15px;
+  padding: 21px 0;
+  border-top: 1px solid var(--line-soft);
+  border-bottom: 1px solid var(--line-soft);
+}
+.about-strip span {
+  font-size: 10px;
+  letter-spacing: 1.2px;
+  color: var(--mint);
+  font-weight: 850;
+}
+.about-strip p {
+  color: #83a0b0;
+  font-size: 11px;
+  line-height: 1.8;
+  margin: 0;
+}
+.site-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: #678492;
+  font-size: 9px;
+  letter-spacing: 1px;
+  font-weight: 750;
+  padding: 24px 0 40px;
+}

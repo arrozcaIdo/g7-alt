@@ -19,13 +19,17 @@ def text_report(result: AnalysisResult) -> str:
         "-" * 75,
     ]
     for row in result.trace:
-        lines.append(f"{row.step:>4}  {row.line:>4}  {row.symbol:<26} "
-                     f"{row.from_state} -> {row.to_state}")
+        lines.append(
+            f"{row.step:>4}  {row.line:>4}  {row.symbol:<26} "
+            f"{row.from_state} -> {row.to_state}"
+        )
 
     if result.anomaly is not None:
         a = result.anomaly
         lines += [
-            "", "ANOMALY REPORT", "-" * 75,
+            "",
+            "ANOMALY REPORT",
+            "-" * 75,
             f"Type: {a.type}",
             f"Location: step {a.step}, transcript line {a.line}",
             f"Previous State: {a.previous_state} ({STATE_NAMES[a.previous_state]})",
@@ -35,7 +39,9 @@ def text_report(result: AnalysisResult) -> str:
         ]
     elif result.status == "INCOMPLETE":
         lines += [
-            "", "INCOMPLETE SESSION", "-" * 75,
+            "",
+            "INCOMPLETE SESSION",
+            "-" * 75,
             "The transcript ended before the accepting state q12 was reached.",
             f"Expected Next: {', '.join(result.expected_at_eof) or '(none)'}",
         ]

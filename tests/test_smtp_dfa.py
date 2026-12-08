@@ -1,7 +1,12 @@
 import unittest
 from analyzer.smtp_dfa import (
-    ACCEPTING_STATE, ALPHABET, SMTPDFA, STATE_NAMES, TRAP_STATE,
-    _TRANSITIONS, transition,
+    ACCEPTING_STATE,
+    ALPHABET,
+    SMTPDFA,
+    STATE_NAMES,
+    TRAP_STATE,
+    _TRANSITIONS,
+    transition,
 )
 
 
@@ -19,7 +24,13 @@ class SMTPDFATests(unittest.TestCase):
         dfa = SMTPDFA()
         self.assertEqual(ACCEPTING_STATE, frozenset({"q12"}))
         self.assertEqual(dfa.status, "INCOMPLETE")
-        for symbol in ["SERVER_READY", "EHLO/HELO", "GREET_ACCEPTED", "QUIT", "SESSION_CLOSED"]:
+        for symbol in [
+            "SERVER_READY",
+            "EHLO/HELO",
+            "GREET_ACCEPTED",
+            "QUIT",
+            "SESSION_CLOSED",
+        ]:
             dfa.step(symbol)
         self.assertEqual(dfa.state, "q12")
         self.assertEqual(dfa.status, "ACCEPTED")

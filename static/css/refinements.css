@@ -1,0 +1,862 @@
+/* Shared typography, controls, and simulation refinements */
+body {
+  font-size: 15px;
+  line-height: 1.5;
+}
+.hero p {
+  font-size: 16px;
+}
+.section-title-row h2 {
+  font-size: 26px;
+  line-height: 1.25;
+}
+.panel-heading h3,
+.detail-panel-title h3,
+.viz-toolbar h3,
+.simulation-source h3 {
+  font-size: 19px;
+  line-height: 1.3;
+  margin: 0;
+}
+.panel-heading p,
+.detail-panel-title p,
+.viz-toolbar p,
+.section-note,
+.input-helper,
+.status-content p {
+  font-size: 13px;
+}
+.field-label,
+.section-index,
+.panel-step,
+.status-small,
+.progress-label,
+.inspector-badge {
+  font-size: 11px;
+}
+.tab-button,
+.mini-tab,
+.play-control,
+.input-message,
+.summary-foot {
+  font-size: 13px;
+}
+.metric span,
+.metric small {
+  font-size: 12px;
+  white-space: normal;
+}
+.status-content strong {
+  font-size: 21px;
+  overflow-wrap: anywhere;
+}
+.status-symbol {
+  flex-shrink: 0;
+}
+.summary-foot {
+  flex-wrap: wrap;
+}
+.summary-body {
+  flex: 1;
+}
+.field-row select {
+  appearance: none;
+  min-height: 46px;
+  height: auto;
+  padding: 11px 42px 11px 14px;
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #456575 #0b1a26;
+}
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+::-webkit-scrollbar-track {
+  background: #0b1a26;
+}
+::-webkit-scrollbar-thumb {
+  background: #456575;
+  border: 2px solid #0b1a26;
+  border-radius: 10px;
+}
+#step-slider {
+  --progress: 0%;
+  appearance: none;
+  height: 8px;
+  border-radius: 10px;
+  background: linear-gradient(
+    to right,
+    var(--mint) 0%,
+    var(--mint) var(--progress),
+    #294252 var(--progress),
+    #294252 100%
+  );
+  cursor: pointer;
+}
+#step-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid #0b1a26;
+  border-radius: 50%;
+  background: var(--mint);
+}
+#step-slider::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border: 2px solid #0b1a26;
+  border-radius: 50%;
+  background: var(--mint);
+}
+#step-slider:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.overview-diagnostic {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 1px solid #367565;
+  border-radius: 11px;
+  background: #123034;
+  overflow-wrap: anywhere;
+}
+.overview-diagnostic.rejected {
+  background: #39252d;
+  border-color: #80515e;
+}
+.overview-diagnostic.incomplete {
+  background: #302b24;
+  border-color: #766041;
+}
+.overview-diagnostic strong {
+  color: var(--mint);
+  font-size: 15px;
+}
+.overview-diagnostic.rejected strong {
+  color: var(--red);
+}
+.overview-diagnostic.incomplete strong {
+  color: var(--amber);
+}
+.overview-diagnostic p {
+  margin: 6px 0;
+  font-size: 13px;
+}
+.overview-diagnostic pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  margin: 8px 0 0;
+}
+.overview-diagnostic pre:empty {
+  display: none;
+}
+.simulation-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(240px, 3fr);
+}
+.graph-column {
+  min-width: 0;
+  background: #10202e;
+}
+.graph-legend {
+  position: relative;
+  inset: auto;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  padding: 16px 12px 8px;
+  font-size: 12px;
+}
+.graph-stage {
+  padding: 8px 12px 16px;
+}
+.graph-stage svg {
+  min-height: 0;
+}
+.simulation-source {
+  min-width: 0;
+  border-left: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  background: #0b1a26;
+}
+.simulation-source-heading {
+  padding: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.simulation-source-heading span {
+  font: 12px var(--mono);
+  color: var(--mint);
+}
+.simulation-source .transcript-view {
+  height: 320px;
+  flex: 1 1 320px;
+  min-height: 180px;
+  max-height: 420px;
+}
+.simulation-source .step-inspector {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 16px;
+  font-size: 13px;
+}
+.simulation-source .step-inspector code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.source-line {
+  font-size: 13px;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 10px;
+  padding: 6px 12px;
+}
+.trace-table td {
+  font-size: 13px;
+}
+.trace-table th {
+  font-size: 11px;
+}
+@media (max-width: 1100px) {
+  .simulation-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .simulation-source {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .simulation-source .transcript-view {
+    flex: none;
+    height: 240px;
+  }
+}
+@media (max-width: 580px) {
+  .section-title-row h2 {
+    font-size: 23px;
+  }
+  .panel-heading h3,
+  .detail-panel-title h3,
+  .viz-toolbar h3 {
+    font-size: 17px;
+  }
+  .metric span,
+  .metric small {
+    font-size: 11px;
+  }
+  .progress-control {
+    flex-wrap: wrap;
+  }
+}
+
+/* Simulation animations and transition feedback */
+
+/* Animation keyframes */
+
+@keyframes transition-flow {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -26;
+  }
+}
+
+@keyframes state-pulse {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 4px #77edca55);
+  }
+  50% {
+    filter: drop-shadow(0 0 13px #77edcaaa);
+  }
+}
+
+@keyframes trap-pulse {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 4px #ff888b55);
+  }
+  50% {
+    filter: drop-shadow(0 0 13px #ff888baa);
+  }
+}
+
+@keyframes symbol-appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Active transition */
+
+.graph-line.is-active {
+  stroke-dasharray: 8 5;
+  animation: transition-flow 0.7s linear infinite;
+  stroke-linecap: round;
+}
+
+/* Invalid transition */
+
+.graph-line.is-invalid {
+  stroke-dasharray: 8 5;
+  animation: transition-flow 0.7s linear infinite;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 6px #ff888b77);
+}
+
+/* Current state */
+
+.graph-node.current circle {
+  animation: state-pulse 1.5s ease-in-out infinite;
+}
+
+/* Trap state */
+
+.graph-node.current.invalid circle {
+  animation: trap-pulse 1.2s ease-in-out infinite;
+}
+
+/* Active transition label */
+
+.graph-label {
+  animation: symbol-appear 0.2s ease-out;
+}
+
+/* Transcript highlighting */
+
+.source-line {
+  transition:
+    background-color 0.2s ease,
+    box-shadow 0.2s ease,
+    color 0.2s ease;
+}
+
+/* State trace highlighting */
+
+.trace-table tr {
+  transition: background-color 0.2s ease;
+}
+
+/* Reduced motion accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .graph-line.is-active,
+  .graph-line.is-invalid,
+  .graph-node.current circle,
+  .graph-label {
+    animation: none;
+  }
+
+  .source-line,
+  .trace-table tr {
+    transition: none;
+  }
+}
+
+/* Animated transition marker */
+
+.transition-packet {
+  fill: #d3fff2;
+  stroke: #77edca;
+  stroke-width: 1.5px;
+  filter: drop-shadow(0 0 5px #77edca);
+  pointer-events: none;
+}
+
+.transition-packet.invalid {
+  fill: #ffd5d5;
+  stroke: #ff888b;
+  filter: drop-shadow(0 0 6px #ff888b);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .transition-packet {
+    display: none;
+  }
+}
+
+/* Playback controls and graph refinements */
+
+.playback-speed {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 8px;
+  color: #9bb0bd;
+  font-size: 12px;
+}
+
+.playback-speed select {
+  appearance: none;
+  height: 36px;
+  min-width: 76px;
+  padding: 0 28px 0 12px;
+  border: 1px solid #385160;
+  border-radius: 8px;
+  background: #172c3a
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%2377edca' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E")
+    no-repeat right 9px center;
+  color: #d3e5e9;
+  font-family: var(--mono);
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.playback-speed select:hover {
+  border-color: var(--mint);
+}
+
+.play-control.is-playing {
+  color: var(--mint);
+  border-color: var(--mint);
+  background: #183f41;
+}
+
+.graph-line.is-active,
+.graph-line.is-invalid {
+  animation-duration: var(--transition-duration, 700ms);
+}
+
+.step-controls {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 580px) {
+  .playback-speed {
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .playback-speed select {
+    transition: none;
+  }
+}
+
+/* DFA diagram routes and labels */
+.graph-line {
+  opacity: 0.85;
+  stroke: #648e91;
+}
+.graph-line.is-traversed {
+  opacity: 0.75;
+}
+.graph-label.dfa-edge-label {
+  fill: #b4cbd3;
+  animation: none;
+  stroke-width: 5px;
+  pointer-events: none;
+}
+.graph-label.dfa-edge-label.active {
+  fill: var(--mint);
+}
+.graph-label.dfa-edge-label.invalid {
+  fill: var(--red);
+}
+.graph-node .dfa-accept-ring {
+  fill: none;
+  stroke-width: 1.5px;
+  animation: none;
+  filter: none;
+}
+.graph-node.trap-base circle {
+  stroke: var(--red);
+  stroke-dasharray: none;
+}
+.dfa-note {
+  font: 12px var(--sans);
+  fill: #9bb0bd;
+}
+.dfa-note.trap {
+  fill: var(--red);
+}
+/* Compact graph layout refinement */
+.graph-stage svg {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+  max-height: none;
+  flex-shrink: 1;
+}
+.graph-stage {
+  min-width: 0;
+}
+.graph-label.dfa-edge-label {
+  font-size: 16px;
+}
+.graph-node .node-caption {
+  font-size: 15px;
+}
+.dfa-note {
+  font-size: 14px;
+}
+/* End-of-Data graph layout */
+.graph-column.is-eod {
+  display: flex;
+  flex-direction: column;
+}
+.graph-column.is-eod .graph-stage {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+}
+.graph-column.is-eod .graph-legend [hidden] {
+  display: none !important;
+}
+
+/* Execution trace and source details */
+
+.details-grid {
+  align-items: stretch;
+}
+
+.details-grid .trace-panel,
+.details-grid .detail-right {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.details-grid .detail-panel-title {
+  flex-shrink: 0;
+}
+
+/* Independent scrolling for the state trace */
+
+.details-grid .table-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  height: 420px;
+  overflow: auto;
+}
+
+/* Fill the remaining transcript panel space */
+
+.details-grid #transcript-view {
+  flex: 1 1 0;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  overflow: auto;
+}
+
+/* Diagnostic boxes only occupy space when visible */
+
+.details-grid .anomaly-box,
+.details-grid .incomplete-box {
+  flex-shrink: 0;
+}
+
+.details-grid .hidden {
+  display: none !important;
+}
+
+/* Mobile layout */
+
+@media (max-width: 820px) {
+  .details-grid #transcript-view {
+    flex: none;
+    height: 420px;
+  }
+}
+
+/* Final recorded transition */
+
+.final-accepted {
+  --outcome-color: var(--mint);
+  --outcome-bg: #183b35;
+}
+
+.final-rejected {
+  --outcome-color: var(--red);
+  --outcome-bg: #402932;
+}
+
+.final-incomplete {
+  --outcome-color: var(--amber);
+  --outcome-bg: #393124;
+}
+
+/* State trace final row */
+
+.trace-table tr.final-row {
+  background: var(--outcome-bg);
+}
+
+.trace-table tr.final-row td {
+  color: var(--outcome-color);
+}
+
+.trace-table tr.final-row td:first-child {
+  font-weight: 800;
+}
+
+/* Transcript final line */
+
+.source-line.final-line {
+  background: var(--outcome-bg);
+}
+
+.source-line.final-line .source-value,
+.source-line.final-line .source-number {
+  color: var(--outcome-color);
+}
+
+.source-line.final-line .source-value {
+  font-weight: 600;
+}
+
+/* Smooth row interaction */
+
+.trace-table tr.clickable {
+  transition: background-color 0.18s ease;
+}
+
+.trace-table tr.active-row:not(.final-row) {
+  background: #214740;
+}
+
+.trace-table tr.active-row:not(.final-row) td {
+  color: #baf5df;
+}
+
+/* Preserve outcome color when selected */
+
+.trace-table tr.final-row.active-row {
+  outline: 1px solid var(--outcome-color);
+  outline-offset: -1px;
+}
+
+.source-line.final-line.highlight-line,
+.source-line.final-line.bad-line {
+  outline: 1px solid var(--outcome-color);
+  outline-offset: -1px;
+}
+
+/* Keep column headers visible while scrolling */
+
+.trace-table thead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trace-table tr.clickable {
+    transition: none;
+  }
+}
+
+/* Control interactions and accessibility */
+
+/* Button transitions */
+
+.btn,
+.icon-control,
+.play-control {
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.15s ease,
+    opacity 0.18s ease;
+}
+
+.btn-primary:not(:disabled):hover {
+  box-shadow: 0 4px 18px #77edca26;
+}
+
+.btn:not(:disabled):active,
+.icon-control:not(:disabled):active,
+.play-control:not(:disabled):active {
+  transform: scale(0.97);
+  box-shadow: none;
+}
+
+/* Disabled controls */
+
+.btn:disabled,
+.icon-control:disabled,
+.play-control:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Input and DFA tabs */
+
+.tab-button,
+.mini-tab {
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.tab-button:not(.active):hover,
+.mini-tab:not(.active):hover {
+  background-color: #1b3340;
+  color: #d3e5e9;
+}
+
+
+/* Dropdown interactions */
+
+.field-row select,
+.playback-speed select {
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.field-row select:not(:disabled):hover,
+.playback-speed select:not(:disabled):hover {
+  border-color: var(--mint);
+  background-color: #152b38;
+}
+
+.field-row select:focus-visible,
+.playback-speed select:focus-visible {
+  border-color: var(--mint);
+  box-shadow: 0 0 0 3px #77edca18;
+}
+
+/* File upload interactions */
+
+.dropzone {
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.dropzone:hover {
+  border-color: var(--mint);
+  background-color: #152b35;
+}
+
+.dropzone.dragover {
+  border-color: var(--mint);
+  background-color: #1b3939;
+  box-shadow: inset 0 0 24px #77edca12;
+}
+
+.drop-icon {
+  transition:
+    transform 0.2s ease,
+    color 0.2s ease;
+}
+
+.dropzone:hover .drop-icon,
+.dropzone.dragover .drop-icon {
+  transform: translateY(-4px);
+  color: var(--mint);
+}
+
+/* Analysis loading indicator */
+
+@keyframes analysis-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+#analyze-btn:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+#analyze-btn:disabled .btn-arrow {
+  display: none;
+}
+
+#analyze-btn:disabled::after {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-left: 8px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: analysis-spin 0.7s linear infinite;
+}
+
+/* State trace interaction */
+
+.trace-table tr.clickable {
+  cursor: pointer;
+}
+
+.trace-table tr.clickable:not(.active-row):not(.final-row):hover {
+  background-color: #1a3440;
+}
+
+/* Reduced motion accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .icon-control,
+  .play-control,
+  .tab-button,
+  .mini-tab,
+  .field-row select,
+  .playback-speed select,
+  .dropzone,
+  .drop-icon {
+    transition: none;
+    transform: none !important;
+  }
+
+  #analyze-btn:disabled::after {
+    animation: none;
+  }
+}
+
+/* Consistent highlight styling */
+
+/* Remove thick edge accents */
+
+.source-line.highlight-line,
+.source-line.bad-line,
+.source-line.final-line,
+.trace-table tr.active-row td:first-child,
+.trace-table tr.final-row td:first-child {
+  box-shadow: none;
+}
+
+/* Uniform tab highlights */
+
+.tab-button.active,
+.mini-tab.active {
+  border-width: 1px;
+  border-color: var(--mint);
+  box-shadow: 0 0 10px #77edca12;
+}
+
+/* Uniform keyboard focus */
+
+:where(button, select, input, textarea, a, [tabindex]):focus-visible {
+  outline: 1px solid var(--mint);
+  outline-offset: 2px;
+  box-shadow: 0 0 8px #77edca20;
+}
